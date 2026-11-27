@@ -56,3 +56,10 @@ uploads/*
 .env
 .env.local
 
+
+# Additional local environments and IDE caches
+.venv/
+.vs/
+.claude/
+.env.*
+!.env.example

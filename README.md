@@ -1,270 +1,158 @@
-<h1 align="center">University Examination Scheduling System</h1>
+<h1 align="center">UESS</h1>
 
-</p>
-  <i>An automated, high-performance Flask application engineered to optimize examination schedules, mitigate resource conflicts, and maximize classroom utilization through algorithmic constraint satisfaction.</i>
+<p align="center">
+  <strong>University Examination Scheduling System</strong><br>
+  A Flask application for managing academic records and generating exam schedules.
 </p>
 
 <p align="center">
-  <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.8+-00599C?style=for-the-badge&logo=python&logoColor=white" alt="Python"></a>
-  <a href="https://flask.palletsprojects.com/"><img src="https://img.shields.io/badge/Flask-Framework-000000?style=for-the-badge&logo=flask&logoColor=white" alt="Flask"></a>
-  <a href="https://www.sqlite.org/"><img src="https://img.shields.io/badge/SQLite-Database-003B57?style=for-the-badge&logo=sqlite&logoColor=white" alt="SQLite"></a>
-  <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/License-MIT-F2C94C?style=for-the-badge&labelColor=333333" alt="License: MIT"></a>
+  <a href="#features">Features</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#configuration">Configuration</a> ·
+  <a href="#screenshots">Screenshots</a> ·
+  <a href="#development">Development</a>
 </p>
 
----
+<p align="center">
+  <img src="docs/screenshots/admin-dashboard.png" alt="UESS administration dashboard" width="900">
+</p>
+
+## Overview
+
+UESS brings course records, students, instructors, classrooms, special constraints, and exam scheduling into one web application. Its scheduling module evaluates student conflicts, classroom capacity, and time constraints when assigning exams.
+
+The project uses Flask, Jinja templates, SQLAlchemy, and SQLite. Documentation is in English; the current interface, domain model, and import conventions are in Turkish.
+
+## Features
+
+| Area | Capabilities |
+| --- | --- |
+| Academic records | Faculties, departments, courses, students, and instructors |
+| Classrooms | Capacity and classroom management |
+| Scheduling | Automatic exam placement with configurable constraints |
+| Special cases | Records for scheduling exceptions and requirements |
+| Access control | Administrator, department coordinator, instructor, and student roles |
+| Imports | CSV and Excel import workflows |
+| Reports | Exam timetable exports to PDF and Excel |
+
+Generated schedules should be reviewed against institutional requirements before publication. The scheduler does not establish that every possible set of constraints has a feasible solution.
+
+## Quick start
+
+Use Python 3.11 or later.
+
+```bash
+git clone https://github.com/zeynepzehrakocaturk/UESS.git
+cd UESS
+python -m venv .venv
+```
+
+| Platform | Activate the environment |
+| --- | --- |
+| Windows PowerShell | `.\.venv\Scripts\Activate.ps1` |
+| macOS / Linux | `source .venv/bin/activate` |
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+Copy `.env.example` to `.env` using your editor or the appropriate command:
+
+```bash
+# macOS / Linux
+cp .env.example .env
+```
+
+```powershell
+# Windows PowerShell
+Copy-Item .env.example .env
+```
+
+Set `SECRET_KEY` and `ADMIN_PASSWORD` to your own values, then start the application:
+
+```bash
+python app.py
+```
+
+Open [http://127.0.0.1:5000](http://127.0.0.1:5000). On first startup, database tables and the `admin` account are created. Sign in with the password you configured. There is no shared default administrator password.
+
+The launcher scripts are alternatives after setup: `bash run.sh` on macOS/Linux or `run.bat` on Windows.
+
+## Configuration
+
+The application loads a root `.env` file. Existing process environment variables take precedence.
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `SECRET_KEY` | Random per process if omitted | Persistent session signing key; configure a long random value |
+| `ADMIN_PASSWORD` | None | Required when creating the first administrator; at least 12 characters |
+| `ADMIN_EMAIL` | `admin@example.com` | Email for the initial administrator |
+| `DATABASE_URL` | SQLite file `universite_sinav.db` in the repository root | SQLAlchemy database URI |
+| `FLASK_DEBUG` | `false` | Enable the development debugger explicitly |
+| `HOST` | `127.0.0.1` | Development server bind address |
+| `PORT` | `5000` | Development server port |
+| `SESSION_COOKIE_SECURE` | `false` | Set to `true` when serving through HTTPS |
+
+Changing `ADMIN_PASSWORD` does not reset an existing account. Local database files, uploads, virtual environments, and secrets are excluded from version control.
+
+## Project structure
+
+| Path | Responsibility |
+| --- | --- |
+| `app.py` | Application setup, blueprints, error handlers, and database initialization |
+| `config.py` | Environment, upload, and scheduling settings |
+| `algorithms/` | Exam scheduling logic |
+| `models/` | SQLAlchemy models and relationships |
+| `routes/` | Flask blueprints |
+| `templates/` | Jinja page templates |
+| `static/` | CSS, JavaScript, logo, and import templates |
+| `utils/` | Shared validation and authorization helpers |
+| `examples/imports/` | Existing spreadsheet inputs, organized outside the project root |
+| `docs/screenshots/` | Application gallery |
+| `tests/` | Startup, authentication, and configuration checks |
+
+Import workflows may extract a course code from square brackets in a filename, such as `SınıfListesi[BLM111].xls`. Preserve this naming convention when uploading course rosters. Repository spreadsheets are optional inputs, not files required to start the application.
+
 ## Screenshots
 
 <details>
-<summary>View Screenshots</summary>
+<summary>View the application gallery</summary>
 
-<br>
+### Sign in
 
-<p align="center">
-  <img src="user-login.png" width="800">
-  <br>
-  <strong>User Login Screen</strong>
-</p>
+<img src="docs/screenshots/user-login.png" alt="UESS sign-in page" width="800">
 
-<p align="center">
-  <img src="admin-dashboard.png" width="800">
-  <br>
-  <strong>Admin Dashboard Home</strong>
-</p>
+### Course management
 
-<p align="center">
-  <img src="course-management.png" width="800">
-  <br>
-  <strong>Course Management Screen</strong>
-</p>
+<img src="docs/screenshots/course-management.png" alt="Course management table" width="800">
 
-<p align="center">
-  <img src="classroom-management.png" width="800">
-  <br>
-  <strong>Classroom Management Screen</strong>
-</p>
+### Exam scheduling
 
-<p align="center">
-  <img src="exam-scheduling.png" width="800">
-  <br>
-  <strong>Exam Scheduling Screen</strong>
-</p>
+<img src="docs/screenshots/exam-scheduling.png" alt="Automatic exam scheduling controls" width="800">
 
-<p align="center">
-  <img src="student-management.png" width="800">
-  <br>
-  <strong>Student Management Screen</strong>
-</p>
+### Exam timetable
 
-<p align="center">
-  <img src="instructor-management.png" width="800">
-  <br>
-  <strong>Instructor Management Screen</strong>
-</p>
+<img src="docs/screenshots/exam-timetable.png" alt="Generated exam timetable" width="800">
 
-<p align="center">
-  <img src="special-case-management.png" width="800">
-  <br>
-  <strong>Special Case Management Screen</strong>
-</p>
+### Reporting
 
-<p align="center">
-  <img src="management-panel.png" width="800">
-  <br>
-  <strong>Management Panel</strong>
-</p>
+<img src="docs/screenshots/reporting.png" alt="Report and export controls" width="800">
 
-<p align="center">
-  <img src="reporting.png" width="800">
-  <br>
-  <strong>Reporting Screen</strong>
-</p>
-
-<p align="center">
-  <img src="exam-timetable.png" width="800">
-  <br>
-  <strong>Exam Timetable Panel</strong>
-</p>
-
-<p align="center">
-  <img src="my-exams.png" width="800">
-  <br>
-  <strong>My Exams Panel</strong>
-</p>
-
-<p align="center">
-  <img src="database-viewer.png" width="800">
-  <br>
-  <strong>Database Viewer Screen</strong>
-</p>
+[Browse all screenshots](docs/screenshots/)
 
 </details>
 
+## Development
 
-## Quick Access
-
-| Section | Description |
-| :--- | :--- |
-| **[Purpose & Scope](#purpose--scope)** | System objectives and core deliverables |
-| **[System Architecture](#system-architecture)** | Multi-tier application layers and data flow |
-| **[Installation](#prerequisites--installation)** | Environment setup and initialization procedures |
-| **[Configuration](#environment-variables)** | Operational parameters and database connectivity |
-| **[Execution](#execution)** | Startup commands and deployment |
-
----
-
-## Purpose & Scope
-
-| Objective | Detailed Description |
-| :--- | :--- |
-| **Automation** | Eliminates manual intervention and dependencies in the exam scheduling lifecycle. |
-| **Conflict Resolution** | Mitigates scheduling overlaps for both students and academic personnel. |
-| **Resource Optimization** | Maximizes the efficiency of spatial allocations based on strictly enforced classroom capacities. |
-| **Administrative Efficiency** | Streamlines operational tracking and generates comprehensive analytical reports. |
-
----
-
-## System Architecture
-
-The application is structured around a multi-tier architectural pattern, ensuring strict decoupling between the client interface, business logic, algorithmic processing, and data persistence.
-
-```mermaid
-flowchart LR
-    subgraph Client Layer
-        A[Web Browser]
-    end
-    
-    subgraph Application Layer
-        B(Flask Routing)
-        C{Business Logic}
-        F[Jinja2 Templates]
-    end
-    
-    subgraph Core Engine
-        E[Scheduling Algorithm]
-    end
-    
-    subgraph Persistence Layer
-        D[(SQLite / SQLAlchemy ORM)]
-    end
-
-    A -->|HTTP Requests| B
-    B --> C
-    C <-->|Read / Write| D
-    C <-->|Constraint Evaluation| E
-    C -->|Context Data| F
-    F -->|Rendered UI| A
-```
-## Explore Directory Structure
-
-```text
-project-root/
-├── app.py                     # Application entry point
-├── config.py                  # Environment configurations
-├── requirements.txt           # Dependency declarations
-├── models/                    # Data Access Layer (SQLAlchemy ORM)
-├── routes/                    # Business Logic Layer (Flask Blueprints)
-├── templates/                 # Presentation Layer (Jinja2 Templates)
-├── static/                    # Static Assets (CSS, JavaScript)
-└── algorithms/
-    └── planlama_algoritmasi.py # Core Scheduling Algorithm
-```
-</details>
-
----
-
-## Core Scheduling Engine
-
-The algorithmic logic, centralized within `algorithms/planlama_algoritmasi.py`, acts as the computational brain of the system. It evaluates matrices based on three absolute constraints:
-
-1. **Student Isolation:** Guarantees zero concurrent exam assignments for any individual student record.
-2. **Spatial Boundaries:** Enforces rigid allocation limits, ensuring assigned seats never exceed physical classroom capacities.
-3. **Temporal Density:** Compresses the scheduling matrix to maximize the utilization of available academic time slots.
-
----
-
-## Prerequisites & Installation
-
-### System Requirements
-
-| Component | Minimum Specification |
-| :--- | :---: |
-| **Interpreter** | `Python 3.8+` |
-| **Package Manager** | `pip` |
-
-### Environment Setup
-
-1. **Initialize an isolated virtual environment:**
-   ```bash
-   python -m venv venv
-   
+```bash
+python -m unittest discover -s tests -v
+python -m compileall -q app.py config.py algorithms models routes utils
 ```
 
-2. **Activate the environment:**
-   * **Linux/macOS:** `source venv/bin/activate`
-   * **Windows (PowerShell):** `.\venv\Scripts\Activate.ps1`
-   * **Windows (CMD):** `.\venv\Scripts\activate.bat`
+The smoke tests use an in-memory SQLite database. They check initial administrator creation, password hashing, access redirects, and error pages; they do not validate the complete scheduling algorithm.
 
-3. **Install exact dependencies:**
-   ```bash
-   python -m pip install --upgrade pip
-   pip install -r requirements.txt
-   
-```
+To inspect a local database, run `python veritabani_goruntule.py`.
 
----
+## Deployment notes
 
-## Environment Variables
-
-For both local development and production deployments, the system behavior is dictated by a `.env` configuration file located at the repository root.
-
-```env
-# Application runtime mode (development/production)
-FLASK_ENV=development
-
-# Cryptographic salt for secure session management
-SECRET_KEY=your_secure_cryptographic_key
-
-# Database target connection string
-DATABASE_URL=sqlite:///data.db
-```
-
-> [!IMPORTANT]
-> To maintain security protocols, never commit your `.env` file to version control. Utilize a `.env.example` template for repository tracking.
-
----
-
-## Database Management
-
-| Specification | Implementation Detail |
-| :--- | :--- |
-| **ORM Framework** | SQLAlchemy |
-| **Default Engine** | SQLite (Production ready for PostgreSQL/MySQL via URI switch) |
-| **Schema Target** | `sqlite:///data.db` |
-
-> [!TIP]
-> A dedicated CLI utility is provided to inspect the current state of the database schema without requiring external GUI tools.
-> ```bash
-> python veritabani_goruntule.py
-> 
-
-
-## Execution
-
-Initialize the application server utilizing the appropriate command for your host operating system.
-
-| Host OS | Execution Command |
-| :--- | :--- |
-| **Platform Agnostic** | `python app.py` |
-| **Linux / macOS** | `./run.sh` |
-| **Windows** | `.\run.bat` |
-
-> [!NOTE]
-> Upon successful initialization, the application binds to the local interface and will be accessible at `http://127.0.0.1:5000`.
-
----
-
-<div align="center">
-  <br>
-  Distributed under the <strong>MIT License</strong>.
-</div>
-
+The built-in Flask server is intended for development. Before exposing the application publicly, use a production WSGI server, HTTPS, a persistent session secret, backups, and a deployment-specific security review. Dependency upgrades, broader scheduling tests, and a full internationalized interface remain useful next steps.

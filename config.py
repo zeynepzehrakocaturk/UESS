@@ -14,6 +14,9 @@ Ortam değişkenleri aracılığıyla geçersiz kılınabilir.
 """
 
 import os
+import secrets
+
+from dotenv import load_dotenv
 from pathlib import Path
 
 # ============================================
@@ -21,7 +24,8 @@ from pathlib import Path
 # ============================================
 
 # Proje kök dizini (config.py'nin bulunduğu dizin)
-BASE_DIR = Path(__file__).parent
+BASE_DIR = Path(__file__).resolve().parent
+load_dotenv(BASE_DIR / '.env')
 
 
 class Config:
@@ -39,7 +43,7 @@ class Config:
     # Gizli anahtar: Flask oturumları ve CSRF koruması için kullanılır
     # ÖNEMLİ: Üretimde bu güçlü bir anahtar olmalı!
     # Ortam değişkeninden alınır, yoksa varsayılan kullanılır
-    SECRET_KEY = os.environ.get('SECRET_KEY') or 'dev-secret-key-degistirilmeli-uretimde'
+    SECRET_KEY = os.environ.get('SECRET_KEY') or secrets.token_hex(32)
     
     # ============================================
     # VERİTABANI AYARLARI
@@ -61,7 +65,7 @@ class Config:
     
     # Oturum çerezini yalnızca HTTPS üzerinden gönderin
     # Geliştirmede False, üretimde True olmalı
-    SESSION_COOKIE_SECURE = False
+    SESSION_COOKIE_SECURE = os.environ.get('SESSION_COOKIE_SECURE', '').lower() in {'1', 'true', 'yes'}
     
     # Oturum çerezine JavaScript'ten erişilemesin (XSS koruması)
     SESSION_COOKIE_HTTPONLY = True

@@ -36,6 +36,8 @@ Kullanıcı Rolleri:
 # İMPORT AYARLARI
 # ============================================
 
+import os
+
 from flask import Flask, render_template, redirect
 from flask_login import LoginManager, current_user
 from config import Config
@@ -107,7 +109,7 @@ def load_user(user_id):
     """
     try:
         # user_id'yi integer'a çevir ve veritabanından bul
-        return User.query.get(int(user_id))
+        return db.session.get(User, int(user_id))
     except (ValueError, TypeError):
         # Hatalı user_id (integer değilse) None döner
         return None
@@ -158,14 +160,9 @@ app.register_blueprint(ozel_durum_bp)
 
 @app.route('/kostu.png')
 def serve_logo():
-    """
-    Logo dosyasını serve etme route'u.
-    Uygulamanın kök dizinindeki kostu.png dosyasını döner.
-    """
-    from flask import send_file
-    from os.path import join, dirname
-    logo_path = join(dirname(__file__), 'kostu.png')
-    return send_file(logo_path, mimetype='image/png')
+    """Serve the shared logo while preserving existing page URLs."""
+    return app.send_static_file('images/kostu.png')
+
 
 @app.route('/')
 def index():
@@ -252,65 +249,32 @@ def internal_error(error):
 # ============================================
 
 def init_db():
-    """
-    Veritabanını başlat ve varsayılan veriler ekle.
-    
-    Bu fonksiyon:
-    1. Tüm tabloları oluşturur (ilk çalıştırmada)
-    2. Varsayılan admin kullanıcısını oluşturur
-    
-    Çağrıldığı Yer:
-        Script doğrudan çalıştırıldığında (__main__)
-        veya init_db.py scripti ile
-    
-    Not:
-        Üretimde bu fonksiyon güvenlik nedeniyle
-        manuel migration araçları (Alembic) kullanılmalı.
-    """
+    """Create tables and bootstrap an administrator only when none exists."""
     with app.app_context():
-        # Uygulama context'inde veritabanı işlemleri yap
-        # Flask'ın current_app ve current_user gibi proxy'leri kullanabirlir
-        
-        # Tüm tabloları oluştur
-        # Eğer tablo zaten varsa hiçbir şey yapmaz
         db.create_all()
-        
-        # Varsayılan admin kullanıcısı oluştur (eğer yoksa)
+
         if not User.query.filter_by(kullanici_adi='admin').first():
+            password = os.environ.get('ADMIN_PASSWORD', '')
+            if len(password) < 12:
+                raise RuntimeError(
+                    'Set ADMIN_PASSWORD to at least 12 characters in .env '
+                    'before creating the first administrator.'
+                )
             admin = User(
                 kullanici_adi='admin',
-                email='admin@universite.edu.tr',
-                sifre='admin123',
-                rol='admin'
+                email=os.environ.get('ADMIN_EMAIL', 'admin@example.com'),
+                sifre=password,
+                rol='admin',
             )
             db.session.add(admin)
             db.session.commit()
-            print('✓ Varsayılan admin kullanıcısı oluşturuldu')
-            print('  Kullanıcı Adı: admin')
-            print('  Şifre: admin123')
-            print('  NOT: Üretimde şifreyi değiştirin!')
+            print('Administrator created. Sign in with the configured ADMIN_PASSWORD.')
 
-
-# ============================================
-# UYGULAMA BAŞLATMA
-# ============================================
 
 if __name__ == '__main__':
-    """
-    Uygulama doğrudan çalıştırıldığında (python app.py)
-    bu blok çalışır.
-    """
-    
-    # Veritabanını başlat
     init_db()
-    
-    # Flask geliştirme sunucusunu başlat
-    # Parametreler:
-    # - debug=True: Kodda değişiklik yapıldığında otomatik restart, hata detayları göster
-    # - host='0.0.0.0': Tüm ağ arayüzlerinden erişime açık (localhost dışından da erişilsin)
-    # - port=5000: Varsayılan Flask portu
-    
-    # UYARI: debug=True sadece GELIŞTIRME ortamında kullanılmalı!
-    # Üretimde debug=False olmalı ve uygulama gunicorn, uWSGI gibi ürün sunucusuyla çalıştırılmalı
-    app.run(debug=True, host='0.0.0.0', port=5000)
-
+    app.run(
+        debug=os.environ.get('FLASK_DEBUG', '').lower() in {'1', 'true', 'yes'},
+        host=os.environ.get('HOST', '127.0.0.1'),
+        port=int(os.environ.get('PORT', '5000')),
+    )
